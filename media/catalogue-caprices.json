@@ -1,0 +1,75 @@
+{
+  "mode": "private-demo",
+  "currency": "HTG",
+  "priceNote": "Prix d’exemple",
+  "availabilityNote": "Disponibilité à confirmer",
+  "imageCredit": "Photos fournies pour la maquette · Caprices Store",
+  "whatsapp": null,
+  "products": [
+    {
+      "id": "robe-moutarde",
+      "name": "Robe jaune moutarde",
+      "category": "robes",
+      "alt": "Robe jaune moutarde à manches bouffantes, appliqué floral et bas volanté",
+      "priceHTG": 2850,
+      "priceIsExample": true,
+      "availability": null,
+      "image": "media/photos-caprices/apercus/robe-moutarde.webp"
+    },
+    {
+      "id": "veste-bordeaux",
+      "name": "Veste bordeaux",
+      "category": "vestes",
+      "alt": "Veste bordeaux portée sur une robe imprimée, de face et de dos",
+      "priceHTG": 2450,
+      "priceIsExample": true,
+      "availability": null,
+      "image": "media/photos-caprices/apercus/veste-bordeaux.webp",
+      "detailImage": "media/photos-caprices/vues-completes/veste-bordeaux.webp"
+    },
+    {
+      "id": "veste-orange",
+      "name": "Veste orange brûlé",
+      "category": "vestes",
+      "alt": "Veste orange brûlé portée sur une robe imprimée, de face et de dos",
+      "priceHTG": 2450,
+      "priceIsExample": true,
+      "availability": null,
+      "image": "media/photos-caprices/apercus/veste-orange.webp",
+      "detailImage": "media/photos-caprices/vues-completes/veste-orange.webp"
+    },
+    {
+      "id": "gilets-sans-manches",
+      "name": "Gilet sans manches à boutons dorés",
+      "category": "vestes",
+      "alt": "Montage de gilets colorés à boutons en forme de coquillage",
+      "priceHTG": 1650,
+      "priceIsExample": true,
+      "availability": null,
+      "image": "media/photos-caprices/apercus/gilets-sans-manches.webp",
+      "detailImage": "media/photos-caprices/vues-completes/gilets-sans-manches.webp"
+    },
+    {
+      "id": "ensemble-dentelle-blanc",
+      "name": "Ensemble en dentelle blanche",
+      "category": "ensembles",
+      "alt": "Ensemble blanc avec gilet boutonné et pantalon en dentelle",
+      "priceHTG": 3100,
+      "priceIsExample": true,
+      "availability": null,
+      "image": "media/photos-caprices/apercus/ensemble-dentelle-blanc.webp",
+      "detailImage": "media/photos-caprices/vues-completes/ensemble-dentelle-blanc.webp"
+    },
+    {
+      "id": "ensemble-dentelle-rose",
+      "name": "Ensemble en dentelle rose",
+      "category": "ensembles",
+      "alt": "Ensemble rose avec gilet boutonné et pantalon en dentelle",
+      "priceHTG": 3100,
+      "priceIsExample": true,
+      "availability": null,
+      "image": "media/photos-caprices/apercus/ensemble-dentelle-rose.webp",
+      "detailImage": "media/photos-caprices/vues-completes/ensemble-dentelle-rose.webp"
+    }
+  ]
+}

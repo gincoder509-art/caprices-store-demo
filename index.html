@@ -1,0 +1,122 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Caprices Store — Le style à petit prix · maquette de démonstration</title>
+  <meta name="description" content="Maquette de démonstration : vitrine mobile Caprices Store, vêtements et sacs, sélection de quantités et demande WhatsApp à copier.">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Ccircle cx='16' cy='16' r='16' fill='%23AA164F'/%3E%3Ctext x='16' y='22' font-family='Georgia,serif' font-size='20' font-weight='bold' fill='%23FFF8ED' text-anchor='middle'%3EC%3C/text%3E%3C/svg%3E">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <a class="skip-link" href="#collection">Aller à la collection</a>
+
+  <header class="site-header">
+    <div class="header-inner">
+      <a class="header-logo" href="#top" aria-label="Caprices Store — haut de page">
+        <img src="media/logo-caprices-original.jpg" width="640" height="640" alt="Logo Caprices Store — Le style à petit prix">
+      </a>
+      <nav class="main-nav" aria-label="Navigation principale">
+        <a href="#collection">Collection</a>
+      </nav>
+      <p class="demo-flag">Maquette de démonstration</p>
+      <button type="button" class="btn btn-primary selection-trigger" id="open-selection" aria-haspopup="dialog" aria-controls="selection-panel">
+        Ma sélection (<span id="selection-count">0</span>)
+      </button>
+    </div>
+  </header>
+
+  <main id="top">
+    <section class="hero" aria-labelledby="hero-title">
+      <div class="hero-copy">
+        <img class="hero-logo" src="media/logo-caprices-original.jpg" width="640" height="640" alt="Logo Caprices Store : Caprices Store, Le style à petit prix">
+        <p class="hero-tagline">Le style à petit prix</p>
+        <h1 id="hero-title">Le dressing Caprices</h1>
+        <p class="hero-text">Découvrez vêtements et sacs dans une vitrine pensée pour le téléphone.</p>
+        <a class="btn btn-primary" href="#collection">Explorer la collection</a>
+      </div>
+      <div class="hero-media">
+        <div class="arc arc-hero" aria-hidden="true"></div>
+        <img src="media/photos-caprices/apercus/robe-moutarde.webp" width="590" height="878" alt="Robe jaune moutarde à manches bouffantes, appliqué floral et bas volanté" fetchpriority="high" decoding="async">
+      </div>
+    </section>
+
+    <section id="collection" class="collection" aria-labelledby="collection-title">
+      <div class="section-head">
+        <h2 id="collection-title">La collection</h2>
+        <p class="section-note">Prix d’exemple en gourdes (HTG) · Disponibilité à confirmer · Photos fournies pour la maquette · Caprices Store</p>
+      </div>
+
+      <div class="filters" role="group" aria-label="Filtrer la collection par catégorie">
+        <button type="button" class="filter is-active" data-filter="tout" aria-pressed="true">Tous <span class="count">6</span></button>
+        <button type="button" class="filter" data-filter="robes" aria-pressed="false">Robes <span class="count">1</span></button>
+        <button type="button" class="filter" data-filter="vestes" aria-pressed="false">Vestes et gilets <span class="count">3</span></button>
+        <button type="button" class="filter" data-filter="ensembles" aria-pressed="false">Ensembles <span class="count">2</span></button>
+      </div>
+
+      <p class="status" id="filter-status" aria-live="polite">6 articles affichés</p>
+
+      <ul class="product-grid" id="product-grid" aria-label="Articles de la collection"></ul>
+      <noscript><p class="section-note">JavaScript est nécessaire pour afficher la collection et la sélection.</p></noscript>
+    </section>
+
+    <p class="sr-status" id="announcer" role="status" aria-live="polite"></p>
+  </main>
+
+  <footer class="site-footer">
+    <p>Caprices Store · concept de vitrine proposé par GinCoder</p>
+    <p>
+      <a href="https://gincoder.online/" target="_blank" rel="noopener noreferrer">gincoder.online</a>
+      <span aria-hidden="true"> · </span>
+      Photos fournies pour la maquette · Caprices Store · Prix d’exemple, disponibilité à confirmer
+    </p>
+  </footer>
+
+  <dialog id="product-panel" class="selection-panel product-panel" aria-labelledby="product-title">
+    <div class="panel-head">
+      <h2 id="product-title" tabindex="-1">Fiche article</h2>
+      <button type="button" class="btn btn-secondary" id="close-product">Fermer</button>
+    </div>
+    <figure class="product-figure">
+      <img id="product-image" src="" alt="" width="500" height="500">
+    </figure>
+    <p class="product-price" id="product-price"></p>
+    <p class="price-note">Prix d’exemple</p>
+    <p class="availability" id="product-availability">Disponibilité à confirmer</p>
+    <div class="panel-actions">
+      <button type="button" class="btn btn-primary" id="product-add">Ajouter à ma sélection</button>
+    </div>
+    <p class="credit" id="product-credit">Photos fournies pour la maquette · Caprices Store</p>
+  </dialog>
+
+  <dialog id="selection-panel" class="selection-panel" aria-labelledby="selection-title">
+    <div class="panel-head">
+      <h2 id="selection-title" tabindex="-1">Ma sélection</h2>
+      <button type="button" class="btn btn-secondary" id="close-selection">Fermer</button>
+    </div>
+
+    <p class="panel-empty" id="selection-empty">Votre sélection est vide. Ajoutez des articles depuis la collection.</p>
+
+    <ul class="selection-list" id="selection-list" aria-label="Articles sélectionnés"></ul>
+
+    <p class="selection-total" id="selection-total">Total indicatif (prix d'exemple) : 0 HTG</p>
+
+    <div class="panel-actions">
+      <button type="button" class="btn btn-primary" id="compose-message" disabled>Composer la demande WhatsApp</button>
+    </div>
+
+    <div class="message-box" id="message-panel" hidden>
+      <label for="message-text">Message prêt à copier — aucun envoi automatique</label>
+      <textarea id="message-text" rows="9" readonly></textarea>
+      <div class="panel-actions">
+        <button type="button" class="btn btn-secondary" id="copy-message">Copier le message</button>
+      </div>
+      <p class="demo-note" id="demo-note">Mode démonstration : aucun numéro WhatsApp n'est configuré, rien n'est envoyé.</p>
+      <p class="copy-status" id="copy-status" role="status" aria-live="polite"></p>
+      <a class="btn btn-primary whatsapp-link" id="whatsapp-link" hidden target="_blank" rel="noopener noreferrer">Ouvrir WhatsApp (envoi manuel par vous)</a>
+    </div>
+  </dialog>
+
+  <script src="app.js" defer></script>
+</body>
+</html>

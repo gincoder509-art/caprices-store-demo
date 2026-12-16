@@ -1,0 +1,62 @@
+{
+  "mode": "demo",
+  "currency": "HTG",
+  "illustrations": true,
+  "whatsapp": null,
+  "products": [
+    {
+      "id": "robe-framboise",
+      "name": "Robe ceinturée framboise",
+      "category": "femme",
+      "priceHTG": 2500,
+      "priceIsExample": true,
+      "image": "media/robe-framboise.webp",
+      "alt": "Robe framboise ceinturée sur un mannequin"
+    },
+    {
+      "id": "sac-noir",
+      "name": "Sac matelassé noir",
+      "category": "sacs",
+      "priceHTG": 1950,
+      "priceIsExample": true,
+      "image": "media/sac-noir.webp",
+      "alt": "Sac noir matelassé à chaîne dorée"
+    },
+    {
+      "id": "chemise-noire",
+      "name": "Chemise noire",
+      "category": "homme",
+      "priceHTG": 1850,
+      "priceIsExample": true,
+      "image": "media/chemise-noire.webp",
+      "alt": "Chemise noire à manches courtes"
+    },
+    {
+      "id": "blouse-ivoire",
+      "name": "Blouse ivoire",
+      "category": "femme",
+      "priceHTG": 1700,
+      "priceIsExample": true,
+      "image": "media/blouse-ivoire.webp",
+      "alt": "Blouse ivoire sur un cintre"
+    },
+    {
+      "id": "sac-framboise",
+      "name": "Sac framboise",
+      "category": "sacs",
+      "priceHTG": 2200,
+      "priceIsExample": true,
+      "image": "media/sac-framboise.webp",
+      "alt": "Sac à poignée framboise"
+    },
+    {
+      "id": "polo-ecru",
+      "name": "Polo écru",
+      "category": "homme",
+      "priceHTG": 1500,
+      "priceIsExample": true,
+      "image": "media/polo-ecru.webp",
+      "alt": "Polo écru à la maille texturée"
+    }
+  ]
+}
