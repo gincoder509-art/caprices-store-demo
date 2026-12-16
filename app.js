@@ -22,6 +22,7 @@
     list: $('#selection-list'),
     empty: $('#selection-empty'),
     recap: $('#recap'),
+    recapNote: $('#recap-note'),
     recapSubtotal: $('#recap-subtotal'),
     recapDiscount: $('#recap-discount'),
     recapTotal: $('#recap-total'),
@@ -58,78 +59,96 @@
 
   function computeQuote() {
     const c = state.catalogue || {};
-    const currency = typeof c.currency === 'string' && c.currency.trim() ? c.currency.trim() : null;
-    const currencyConfirmed = c.currencyConfirmed === true && !!currency;
     const items = state.selection
       .map((row) => ({ row, p: productById(row.id) }))
       .filter((x) => x.p);
 
-    const pricesOk = items.length > 0 && items.every(({ p }) =>
-      typeof p.priceHTG === 'number' && Number.isFinite(p.priceHTG) && p.priceHTG >= 0 && p.priceIsExample !== true
-    );
-
-    if (!currencyConfirmed || !pricesOk) {
-      return { status: 'unconfirmed', lines: [
-        'Sous-total : à confirmer',
-        'Remise éventuelle : à confirmer',
-        'Total : à confirmer',
-      ] };
+    if (items.length === 0) {
+      return { status: 'empty', heading: null, lines: [] };
     }
 
-    const subtotalCents = items.reduce((sum, { row, p }) => sum + Math.round(p.priceHTG * 100) * row.qty, 0);
-    const subtotalLine = 'Sous-total articles : ' + formatMoney(subtotalCents, currency);
+    const currency = typeof c.currency === 'string' && c.currency.trim() ? c.currency.trim() : null;
+    const priceOf = (p) => (typeof p.priceHTG === 'number' && Number.isFinite(p.priceHTG) && p.priceHTG >= 0
+      ? Math.round(p.priceHTG * 100) : null);
+    const allPricesPresent = items.every(({ p }) => priceOf(p) !== null);
     const discountCfg = c.discount;
+    const discountConfigured = !!(discountCfg && typeof discountCfg === 'object' && discountCfg.verified === true);
 
-    if (discountCfg && typeof discountCfg === 'object') {
-      if (discountCfg.verified !== true) {
-        return { status: 'discount_unknown', lines: [
-          subtotalLine,
-          'Remise : à confirmer',
-          'Total articles : à confirmer',
-        ] };
-      }
+    if (!currency || !allPricesPresent) {
+      return {
+        status: 'incomplete',
+        heading: null,
+        lines: [
+          'Sous-total estimatif : à confirmer — un article n’a pas de prix',
+          discountConfigured ? 'Remise : à confirmer' : 'Remise : aucune remise appliquée',
+          'Total estimatif : à confirmer',
+        ],
+      };
+    }
+
+    const currencyConfirmed = c.currencyConfirmed === true;
+    const allConfirmed = currencyConfirmed && items.every(({ p }) => p.priceIsExample !== true);
+    const subtotalCents = items.reduce((sum, { row, p }) => sum + priceOf(p) * row.qty, 0);
+
+    let discountCents = 0;
+    let discountLine = 'Remise : aucune remise appliquée';
+    let discountApplied = false;
+
+    if (discountCfg && typeof discountCfg === 'object' && discountCfg.verified === true) {
       const minCents = typeof discountCfg.minSubtotalHTG === 'number' && Number.isFinite(discountCfg.minSubtotalHTG)
         ? Math.round(discountCfg.minSubtotalHTG * 100) : null;
       const eligible = minCents === null || subtotalCents >= minCents;
-      if (!eligible) {
-        return { status: 'confirmed', lines: [
-          subtotalLine,
-          'Remise : aucune',
-          'Total articles : ' + formatMoney(subtotalCents, currency),
-        ] };
+      if (eligible) {
+        if (discountCfg.type === 'percent' && typeof discountCfg.value === 'number' && Number.isFinite(discountCfg.value) && discountCfg.value >= 0) {
+          discountCents = Math.min(subtotalCents, Math.round(subtotalCents * discountCfg.value / 100));
+          const pct = Number.isInteger(discountCfg.value) ? String(discountCfg.value) : String(discountCfg.value).replace('.', ',');
+          discountLine = 'Remise : ' + formatMoney(discountCents, currency) + (discountCfg.value > 0 ? ' (' + pct + ' %)' : '');
+          discountApplied = true;
+        } else if (discountCfg.type === 'fixed' && typeof discountCfg.amountHTG === 'number' && Number.isFinite(discountCfg.amountHTG) && discountCfg.amountHTG >= 0) {
+          discountCents = Math.min(subtotalCents, Math.round(discountCfg.amountHTG * 100));
+          discountLine = 'Remise : ' + formatMoney(discountCents, currency);
+          discountApplied = true;
+        }
       }
-      let discountCents = 0;
-      let discountLine = null;
-      if (discountCfg.type === 'percent' && typeof discountCfg.value === 'number' && Number.isFinite(discountCfg.value) && discountCfg.value >= 0) {
-        discountCents = Math.min(subtotalCents, Math.round(subtotalCents * discountCfg.value / 100));
-        const pct = Number.isInteger(discountCfg.value) ? String(discountCfg.value) : String(discountCfg.value).replace('.', ',');
-        discountLine = 'Remise : ' + formatMoney(discountCents, currency) + (discountCfg.value > 0 ? ' (' + pct + ' %)' : '');
-      } else if (discountCfg.type === 'fixed' && typeof discountCfg.amountHTG === 'number' && Number.isFinite(discountCfg.amountHTG) && discountCfg.amountHTG >= 0) {
-        discountCents = Math.min(subtotalCents, Math.round(discountCfg.amountHTG * 100));
-        discountLine = 'Remise : ' + formatMoney(discountCents, currency);
-      }
-      if (discountLine === null) {
-        return { status: 'discount_unknown', lines: [subtotalLine, 'Remise : à confirmer', 'Total articles : à confirmer'] };
-      }
-      const totalCents = Math.max(0, subtotalCents - discountCents);
-      return { status: 'confirmed', lines: [
-        subtotalLine,
-        discountLine,
-        'Total articles : ' + formatMoney(totalCents, currency),
-      ] };
     }
 
-    return { status: 'confirmed', lines: [
-      subtotalLine,
-      'Remise : aucune',
-      'Total articles : ' + formatMoney(subtotalCents, currency),
-    ] };
+    const totalCents = Math.max(0, subtotalCents - discountCents);
+
+    if (allConfirmed) {
+      return {
+        status: 'confirmed',
+        heading: null,
+        lines: [
+          'Sous-total articles : ' + formatMoney(subtotalCents, currency),
+          discountLine,
+          'Total articles : ' + formatMoney(totalCents, currency),
+        ],
+      };
+    }
+
+    return {
+      status: 'estimate',
+      heading: 'Estimation de la maquette, prix à confirmer par la boutique',
+      lines: [
+        'Sous-total estimatif : ' + formatMoney(subtotalCents, currency),
+        discountLine,
+        'Total estimatif : ' + formatMoney(totalCents, currency),
+      ],
+    };
   }
 
   function renderRecap(empty) {
     const quote = computeQuote();
-    els.recap.hidden = empty || state.selection.length === 0;
-    if (els.recap.hidden) return;
+    const hidden = empty || state.selection.length === 0;
+    els.recap.hidden = hidden;
+    if (hidden) return;
+    if (quote.heading) {
+      els.recapNote.textContent = quote.heading;
+      els.recapNote.hidden = false;
+    } else {
+      els.recapNote.textContent = '';
+      els.recapNote.hidden = true;
+    }
     els.recapSubtotal.textContent = quote.lines[0];
     els.recapDiscount.textContent = quote.lines[1];
     els.recapTotal.textContent = quote.lines[2];
@@ -416,6 +435,7 @@
     });
     const quote = computeQuote();
     lines.push('');
+    if (quote.heading) lines.push(quote.heading);
     lines.push(...quote.lines);
     lines.push('');
     lines.push(quote.status === 'confirmed'

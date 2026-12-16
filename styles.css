@@ -422,6 +422,7 @@ button, .btn { font-family: var(--sans); }
 .recap { margin: 14px 0; display: grid; gap: 4px; }
 .recap-line { font-size: 0.94rem; }
 .recap-total { font-weight: 700; font-size: 1.04rem; }
+.recap-note { font-size: 0.84rem; font-weight: 600; }
 .panel-actions { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 8px; }
 .message-box { margin-top: 14px; display: grid; gap: 8px; }
 .message-box label { font-size: 0.86rem; font-weight: 600; }
