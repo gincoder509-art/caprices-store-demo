@@ -57,6 +57,17 @@
     return out + ' ' + currency;
   }
 
+  function unitPriceLabel(p) {
+    const c = state.catalogue || {};
+    const currency = typeof c.currency === 'string' && c.currency.trim() ? c.currency.trim() : null;
+    if (typeof p.priceHTG === 'number' && Number.isFinite(p.priceHTG) && p.priceHTG >= 0) {
+      return currency
+        ? formatMoney(Math.round(p.priceHTG * 100), currency)
+        : new Intl.NumberFormat('fr-FR').format(p.priceHTG);
+    }
+    return 'prix à confirmer';
+  }
+
   function computeQuote() {
     const c = state.catalogue || {};
     const items = state.selection
@@ -431,7 +442,7 @@
     ];
     state.selection.forEach((row) => {
       const p = productById(row.id);
-      if (p) lines.push('- ' + p.name + ' : ' + row.qty);
+      if (p) lines.push('- ' + p.name + ' : ' + row.qty + ' × ' + unitPriceLabel(p));
     });
     const quote = computeQuote();
     lines.push('');
