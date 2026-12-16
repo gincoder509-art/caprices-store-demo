@@ -21,7 +21,10 @@
     close: $('#close-selection'),
     list: $('#selection-list'),
     empty: $('#selection-empty'),
-    total: $('#selection-total'),
+    recap: $('#recap'),
+    recapSubtotal: $('#recap-subtotal'),
+    recapDiscount: $('#recap-discount'),
+    recapTotal: $('#recap-total'),
     compose: $('#compose-message'),
     messagePanel: $('#message-panel'),
     messageText: $('#message-text'),
@@ -42,6 +45,94 @@
 
   function formatHTG(n) {
     return new Intl.NumberFormat('fr-FR').format(n) + ' HTG';
+  }
+
+  function formatMoney(cents, currency) {
+    const value = Math.abs(Math.round(cents));
+    const units = Math.floor(value / 100);
+    const frac = value % 100;
+    let out = new Intl.NumberFormat('fr-FR').format(units);
+    if (frac !== 0) out += ',' + String(frac).padStart(2, '0');
+    return out + ' ' + currency;
+  }
+
+  function computeQuote() {
+    const c = state.catalogue || {};
+    const currency = typeof c.currency === 'string' && c.currency.trim() ? c.currency.trim() : null;
+    const currencyConfirmed = c.currencyConfirmed === true && !!currency;
+    const items = state.selection
+      .map((row) => ({ row, p: productById(row.id) }))
+      .filter((x) => x.p);
+
+    const pricesOk = items.length > 0 && items.every(({ p }) =>
+      typeof p.priceHTG === 'number' && Number.isFinite(p.priceHTG) && p.priceHTG >= 0 && p.priceIsExample !== true
+    );
+
+    if (!currencyConfirmed || !pricesOk) {
+      return { status: 'unconfirmed', lines: [
+        'Sous-total : à confirmer',
+        'Remise éventuelle : à confirmer',
+        'Total : à confirmer',
+      ] };
+    }
+
+    const subtotalCents = items.reduce((sum, { row, p }) => sum + Math.round(p.priceHTG * 100) * row.qty, 0);
+    const subtotalLine = 'Sous-total articles : ' + formatMoney(subtotalCents, currency);
+    const discountCfg = c.discount;
+
+    if (discountCfg && typeof discountCfg === 'object') {
+      if (discountCfg.verified !== true) {
+        return { status: 'discount_unknown', lines: [
+          subtotalLine,
+          'Remise : à confirmer',
+          'Total articles : à confirmer',
+        ] };
+      }
+      const minCents = typeof discountCfg.minSubtotalHTG === 'number' && Number.isFinite(discountCfg.minSubtotalHTG)
+        ? Math.round(discountCfg.minSubtotalHTG * 100) : null;
+      const eligible = minCents === null || subtotalCents >= minCents;
+      if (!eligible) {
+        return { status: 'confirmed', lines: [
+          subtotalLine,
+          'Remise : aucune',
+          'Total articles : ' + formatMoney(subtotalCents, currency),
+        ] };
+      }
+      let discountCents = 0;
+      let discountLine = null;
+      if (discountCfg.type === 'percent' && typeof discountCfg.value === 'number' && Number.isFinite(discountCfg.value) && discountCfg.value >= 0) {
+        discountCents = Math.min(subtotalCents, Math.round(subtotalCents * discountCfg.value / 100));
+        const pct = Number.isInteger(discountCfg.value) ? String(discountCfg.value) : String(discountCfg.value).replace('.', ',');
+        discountLine = 'Remise : ' + formatMoney(discountCents, currency) + (discountCfg.value > 0 ? ' (' + pct + ' %)' : '');
+      } else if (discountCfg.type === 'fixed' && typeof discountCfg.amountHTG === 'number' && Number.isFinite(discountCfg.amountHTG) && discountCfg.amountHTG >= 0) {
+        discountCents = Math.min(subtotalCents, Math.round(discountCfg.amountHTG * 100));
+        discountLine = 'Remise : ' + formatMoney(discountCents, currency);
+      }
+      if (discountLine === null) {
+        return { status: 'discount_unknown', lines: [subtotalLine, 'Remise : à confirmer', 'Total articles : à confirmer'] };
+      }
+      const totalCents = Math.max(0, subtotalCents - discountCents);
+      return { status: 'confirmed', lines: [
+        subtotalLine,
+        discountLine,
+        'Total articles : ' + formatMoney(totalCents, currency),
+      ] };
+    }
+
+    return { status: 'confirmed', lines: [
+      subtotalLine,
+      'Remise : aucune',
+      'Total articles : ' + formatMoney(subtotalCents, currency),
+    ] };
+  }
+
+  function renderRecap(empty) {
+    const quote = computeQuote();
+    els.recap.hidden = empty || state.selection.length === 0;
+    if (els.recap.hidden) return;
+    els.recapSubtotal.textContent = quote.lines[0];
+    els.recapDiscount.textContent = quote.lines[1];
+    els.recapTotal.textContent = quote.lines[2];
   }
 
   function announce(text) {
@@ -137,13 +228,16 @@
     h3.id = 'product-title-' + p.id;
     h3.textContent = p.name;
 
+    const hasPrice = typeof p.priceHTG === 'number' && Number.isFinite(p.priceHTG) && p.priceHTG >= 0;
+
     const price = document.createElement('p');
     price.className = 'price';
-    price.textContent = formatHTG(p.priceHTG);
+    price.textContent = hasPrice ? formatHTG(p.priceHTG) : 'Prix à confirmer';
 
     const note = document.createElement('p');
     note.className = 'price-note';
     note.textContent = priceNote();
+    note.hidden = !hasPrice;
 
     const avail = document.createElement('p');
     avail.className = 'availability';
@@ -252,9 +346,10 @@
       const name = document.createElement('div');
       name.className = 'item-name';
       name.textContent = p.name;
+      const hasPrice = typeof p.priceHTG === 'number' && Number.isFinite(p.priceHTG) && p.priceHTG >= 0;
       const unit = document.createElement('div');
       unit.className = 'item-unit';
-      unit.textContent = formatHTG(p.priceHTG) + ' · ' + priceNote() + ' · ' + availabilityNote();
+      unit.textContent = (hasPrice ? formatHTG(p.priceHTG) + ' · ' + priceNote() + ' · ' : '') + availabilityNote();
       head.append(name, unit);
 
       const controls = document.createElement('div');
@@ -301,7 +396,7 @@
     });
     els.list.appendChild(frag);
 
-    els.total.textContent = 'Total d’exemple : ' + formatHTG(selectionTotal());
+    renderRecap(empty);
   }
 
   function isDemo() {
@@ -319,8 +414,13 @@
       const p = productById(row.id);
       if (p) lines.push('- ' + p.name + ' : ' + row.qty);
     });
+    const quote = computeQuote();
     lines.push('');
-    lines.push('Pouvez-vous me confirmer les prix et la disponibilité ?');
+    lines.push(...quote.lines);
+    lines.push('');
+    lines.push(quote.status === 'confirmed'
+      ? 'Pouvez-vous me confirmer la disponibilité ?'
+      : 'Pouvez-vous me confirmer le montant final et la disponibilité ?');
     if (isDemo()) {
       lines.push('');
       lines.push('Message préparé depuis la maquette de démonstration — aucun envoi automatique.');
@@ -402,7 +502,8 @@
     els.productTitle.textContent = p.name;
     els.productImage.src = p.detailImage || p.image;
     els.productImage.alt = p.alt || p.name;
-    els.productPrice.textContent = formatHTG(p.priceHTG);
+    const hasPrice = typeof p.priceHTG === 'number' && Number.isFinite(p.priceHTG) && p.priceHTG >= 0;
+    els.productPrice.textContent = hasPrice ? formatHTG(p.priceHTG) : 'Prix à confirmer';
     els.productAvailability.textContent = availabilityNote();
     els.productCredit.textContent = imageCredit();
     els.productAdd.setAttribute('aria-label', 'Ajouter à ma sélection : ' + p.name);
@@ -464,7 +565,7 @@
       if (!data || !Array.isArray(data.products)) throw new Error('catalogue invalide');
       state.catalogue = data;
       state.products = data.products.filter(
-        (p) => p && typeof p.id === 'string' && typeof p.name === 'string' && typeof p.priceHTG === 'number'
+        (p) => p && typeof p.id === 'string' && typeof p.name === 'string'
       );
       state.selection = loadSelection();
       renderProducts();

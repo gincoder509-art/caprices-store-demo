@@ -29,9 +29,9 @@
     },
     {
       "id": "veste-orange",
-      "name": "Veste orange brûlé",
+      "name": "Ensemble orange deux pièces",
       "category": "vestes",
-      "alt": "Veste orange brûlé portée sur une robe imprimée, de face et de dos",
+      "alt": "Ensemble orange deux pièces porté sur une robe imprimée, de face et de dos",
       "priceHTG": 2450,
       "priceIsExample": true,
       "availability": null,
@@ -71,5 +71,7 @@
       "image": "media/photos-caprices/apercus/ensemble-dentelle-rose.webp",
       "detailImage": "media/photos-caprices/vues-completes/ensemble-dentelle-rose.webp"
     }
-  ]
+  ],
+  "currencyConfirmed": false,
+  "discount": null
 }
