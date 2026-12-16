@@ -28,6 +28,7 @@
     copy: $('#copy-message'),
     copyStatus: $('#copy-status'),
     whatsapp: $('#whatsapp-link'),
+    demoNote: $('#demo-note'),
     announcer: $('#announcer'),
     productPanel: $('#product-panel'),
     productTitle: $('#product-title'),
@@ -336,11 +337,13 @@
       els.whatsapp.hidden = true;
       els.whatsapp.removeAttribute('href');
       els.whatsapp.textContent = '';
+      els.demoNote.textContent = 'Mode démonstration : aucun numéro WhatsApp n’est configuré, rien n’est envoyé.';
     } else {
       const c = state.catalogue;
       els.whatsapp.href = 'https://wa.me/' + c.whatsapp + '?text=' + encodeURIComponent(text);
       els.whatsapp.textContent = 'Ouvrir WhatsApp (envoi manuel par vous)';
       els.whatsapp.hidden = false;
+      els.demoNote.textContent = 'WhatsApp s’ouvre avec le message déjà écrit — c’est vous qui décidez de l’envoyer.';
     }
     els.messageText.focus();
     els.messageText.setSelectionRange(0, 0);

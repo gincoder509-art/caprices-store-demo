@@ -1,10 +1,10 @@
 {
-  "mode": "private-demo",
+  "mode": "real",
   "currency": "HTG",
   "priceNote": "Prix d’exemple",
   "availabilityNote": "Disponibilité à confirmer",
   "imageCredit": "Photos fournies pour la maquette · Caprices Store",
-  "whatsapp": null,
+  "whatsapp": "50943938839",
   "products": [
     {
       "id": "robe-moutarde",
